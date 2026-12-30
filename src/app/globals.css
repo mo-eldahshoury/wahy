@@ -244,6 +244,14 @@ time,
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+input.soft {
+    display: block;
+    width: 100%;
 }
 
 .soft:hover,
