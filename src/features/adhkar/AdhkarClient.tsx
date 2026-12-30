@@ -1,1 +1,337 @@
-'use client';import{useEffect,useState}from 'react';import{useSearchParams}from 'next/navigation';import{KEYS,readStorage,writeStorage}from '@/lib/storage';import type{AdhkarCategory}from '@/types';import{RotateCcw,Check}from 'lucide-react';export function AdhkarClient({data}:{data:Record<string,AdhkarCategory>}){const params=useSearchParams(),[category,setCategory]=useState(params.get('category')??'morning'),[counts,setCounts]=useState<Record<string,number>>({}),[expanded,setExpanded]=useState<Record<string,boolean>>({});useEffect(()=>setCounts(readStorage(KEYS.tasbih,{})),[]);const keys=Object.keys(data),active=data[category]??data.morning;function change(id:string,n:number,max:number){const next={...counts,[id]:Math.max(0,Math.min(max,n))};setCounts(next);writeStorage(KEYS.tasbih,next)}return <div className="space-y-6"><div><p className="gold font-semibold">وردك اليومي</p><h1 className="text-3xl font-bold mt-2">الأذكار والأدعية</h1><p className="muted">تقدّمك محفوظ على هذا الجهاز</p></div><nav className="flex gap-2 flex-wrap" aria-label="أقسام الأذكار">{keys.map(k=><button key={k} className={category===k?'btn':'soft'} onClick={()=>setCategory(k)}>{data[k].title}</button>)}</nav><div className="grid xl:grid-cols-2 gap-4">{active.items.map(item=>{const n=counts[item.id]??0,done=n>=item.count;return <article key={item.id} className="wahy-card space-y-4"><div className="flex justify-between gap-3"><h2 className="text-xl font-bold">{item.title}</h2>{done&&<span className="rounded-full px-3 py-1 text-xs flex items-center gap-1" style={{background:'var(--tint)',color:'var(--emerald)'}}><Check size={14}/> اكتمل</span>}</div><p className="font-quran whitespace-pre-line" style={{fontSize:25}}>{item.text}</p><div className="progress"><span style={{width:`${Math.min(100,n/item.count*100)}%`}}/></div><div className="flex flex-wrap gap-2 items-center"><button className="btn flex-1" onClick={()=>change(item.id,n+1,item.count)} disabled={done}>اضغط للذكر · {n} / {item.count}</button><button className="soft" aria-label="إعادة العداد" onClick={()=>change(item.id,0,item.count)}><RotateCcw size={18}/></button><button className="soft" onClick={()=>setExpanded(v=>({...v,[item.id]:!v[item.id]}))}>{expanded[item.id]?'إخفاء الفضل':'الفضل والمصدر'}</button></div>{expanded[item.id]&&<div className="rounded-xl p-4 text-sm leading-loose" style={{background:'var(--subtle)'}}><b>الفضل:</b> {item.virtue}<p className="muted mt-2"><b>المصدر:</b> {item.source}</p></div>}</article>})}</div></div>}
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { KEYS, readStorage, writeStorage } from '@/lib/storage';
+import type { AdhkarCategory } from '@/types';
+import {
+    RotateCcw,
+    Check,
+    Info,
+    X,
+    ChevronLeft,
+    ChevronRight,
+    Layers,
+    LayoutGrid,
+} from 'lucide-react';
+
+export function AdhkarClient({
+    data,
+}: {
+    data: Record<string, AdhkarCategory>;
+}) {
+    const params = useSearchParams();
+    const initialCategory = params.get('category') ?? 'morning';
+
+    const [category, setCategory] = useState(
+        data[initialCategory] ? initialCategory : 'morning'
+    );
+    const [counts, setCounts] = useState<Record<string, number>>({});
+    const [openMetaId, setOpenMetaId] = useState<string | null>(null);
+    const [deckMode, setDeckMode] = useState(true);
+    const [activeIndex, setActiveIndex] = useState(0);
+
+    const advanceTimerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        setCounts(readStorage<Record<string, number>>(KEYS.tasbih, {}));
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            if (advanceTimerRef.current !== null) {
+                window.clearTimeout(advanceTimerRef.current);
+            }
+        };
+    }, []);
+
+    const keys = Object.keys(data);
+    const active = data[category] ?? data[keys[0]];
+    const items = active?.items ?? [];
+
+    useEffect(() => {
+        setActiveIndex(0);
+        setOpenMetaId(null);
+    }, [category]);
+
+    const safeIndex = Math.min(activeIndex, Math.max(0, items.length - 1));
+
+    function persistCounts(next: Record<string, number>) {
+        setCounts(next);
+        writeStorage(KEYS.tasbih, next);
+    }
+
+    function changeCount(
+        id: string,
+        n: number,
+        max: number,
+        options?: { autoAdvance?: boolean; currentIdx?: number }
+    ) {
+        const clamped = Math.max(0, Math.min(max, n));
+        const next = { ...counts, [id]: clamped };
+        persistCounts(next);
+
+        if (options?.autoAdvance && clamped >= max && deckMode) {
+            const idx = options.currentIdx ?? safeIndex;
+            if (idx < items.length - 1) {
+                if (advanceTimerRef.current !== null) {
+                    window.clearTimeout(advanceTimerRef.current);
+                }
+                advanceTimerRef.current = window.setTimeout(() => {
+                    setOpenMetaId(null);
+                    setActiveIndex(idx + 1);
+                }, 220);
+            }
+        }
+    }
+
+    function resetCategory() {
+        const next = { ...counts };
+        for (const item of items) {
+            next[item.id] = 0;
+        }
+        persistCounts(next);
+        setOpenMetaId(null);
+        setActiveIndex(0);
+    }
+
+    function renderCard(item: AdhkarCategory['items'][number], idx: number) {
+        const n = counts[item.id] ?? 0;
+        const done = n >= item.count;
+        const pct = Math.min(100, (n / Math.max(1, item.count)) * 100);
+        const isMetaOpen = openMetaId === item.id;
+
+        const handleCardTap = () => {
+            if (done) return;
+            setOpenMetaId(null);
+            changeCount(item.id, n + 1, item.count, {
+                autoAdvance: true,
+                currentIdx: idx,
+            });
+        };
+
+        return (
+            <article
+                key={item.id}
+                role="button"
+                tabIndex={0}
+                onClick={handleCardTap}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleCardTap();
+                    }
+                }}
+                aria-label={`${item.title} — اضغط على الكارت للعدّ (${n} من ${item.count})`}
+                className="wahy-card relative select-none cursor-pointer space-y-4 active:scale-[0.99]"
+            >
+                {/* رأس الكارت: العنوان + أيقونة الفضل والمصدر + إعادة ضبط */}
+                <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <h2 className="text-xl font-bold">{item.title}</h2>
+                        {done && (
+                            <span
+                                className="rounded-full px-3 py-1 text-xs inline-flex items-center gap-1"
+                                style={{
+                                    background: 'var(--tint)',
+                                    color: 'var(--emerald)',
+                                }}
+                            >
+                                <Check size={14} /> اكتمل
+                            </span>
+                        )}
+                    </div>
+
+                    <div
+                        className="flex items-center gap-1.5 shrink-0"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            className="icon-btn rounded-full p-2"
+                            aria-label="الفضل والمصدر"
+                            aria-expanded={isMetaOpen}
+                            title="الفضل والمصدر"
+                            onClick={() =>
+                                setOpenMetaId((prev) =>
+                                    prev === item.id ? null : item.id
+                                )
+                            }
+                        >
+                            <Info size={16} className="text-[var(--gold-text)]" />
+                        </button>
+
+                        <button
+                            type="button"
+                            className="icon-btn rounded-full p-2"
+                            aria-label="إعادة العداد"
+                            title="إعادة العداد"
+                            onClick={() => changeCount(item.id, 0, item.count)}
+                        >
+                            <RotateCcw size={16} />
+                        </button>
+                    </div>
+                </div>
+
+                {/* Popover الفضل والمصدر عند الضغط على الأيقونة */}
+                {isMetaOpen && (
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="rounded-2xl p-4 text-sm leading-loose border"
+                        style={{
+                            background: 'var(--tint)',
+                            borderColor: 'var(--border)',
+                        }}
+                    >
+                        <div className="flex items-center justify-between font-bold text-[var(--gold-text)] mb-1">
+                            <span>الفضل والمصدر</span>
+                            <button
+                                type="button"
+                                aria-label="إغلاق الفضل والمصدر"
+                                onClick={() => setOpenMetaId(null)}
+                            >
+                                <X size={16} />
+                            </button>
+                        </div>
+                        {item.virtue && (
+                            <p>
+                                <b>الفضل:</b> {item.virtue}
+                            </p>
+                        )}
+                        {item.source && (
+                            <p className="muted mt-1.5">
+                                <b>المصدر:</b> {item.source}
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                {/* نص الذكر */}
+                <p
+                    className="font-quran whitespace-pre-line"
+                    style={{ fontSize: 25 }}
+                >
+                    {item.text}
+                </p>
+
+                {/* شريط التقدم والعداد */}
+                <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between text-xs muted">
+                        <span>
+                            {done
+                                ? 'تم إتمام هذا الذكر'
+                                : 'اضغط في أي مكان داخل الكارت للعدّ'}
+                        </span>
+                        <span className="tabular font-semibold">
+                            {n} / {item.count}
+                        </span>
+                    </div>
+                    <div className="progress">
+                        <span style={{ width: `${pct}%` }} />
+                    </div>
+                </div>
+            </article>
+        );
+    }
+
+    return (
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p className="gold font-semibold">وردك اليومي</p>
+                    <h1 className="text-3xl font-bold mt-2">الأذكار والأدعية</h1>
+                    <p className="muted">تقدّمك محفوظ على هذا الجهاز</p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        className={deckMode ? 'btn' : 'soft'}
+                        onClick={() => setDeckMode(true)}
+                    >
+                        <Layers size={16} />
+                        <span>كارت تفاعلي</span>
+                    </button>
+                    <button
+                        type="button"
+                        className={!deckMode ? 'btn' : 'soft'}
+                        onClick={() => setDeckMode(false)}
+                    >
+                        <LayoutGrid size={16} />
+                        <span>عرض الكل</span>
+                    </button>
+                </div>
+            </div>
+
+            <nav className="flex gap-2 flex-wrap" aria-label="أقسام الأذكار">
+                {keys.map((k) => (
+                    <button
+                        key={k}
+                        type="button"
+                        className={category === k ? 'btn' : 'soft'}
+                        onClick={() => setCategory(k)}
+                    >
+                        {data[k].title}
+                    </button>
+                ))}
+            </nav>
+
+            {items.length === 0 ? (
+                <div className="wahy-card text-center muted">
+                    لا توجد أذكار في هذا القسم حالياً.
+                </div>
+            ) : deckMode ? (
+                <div className="max-w-3xl mx-auto space-y-4">
+                    <div className="flex items-center justify-between text-xs muted">
+                        <span>
+                            ذكر {safeIndex + 1} من {items.length}
+                        </span>
+                        <button
+                            type="button"
+                            className="soft py-1.5 px-3 text-xs"
+                            onClick={resetCategory}
+                        >
+                            إعادة ضبط القسم
+                        </button>
+                    </div>
+
+                    {renderCard(items[safeIndex], safeIndex)}
+
+                    <div className="flex items-center justify-between gap-3">
+                        <button
+                            type="button"
+                            className="btn-ghost"
+                            disabled={safeIndex === 0}
+                            onClick={() => {
+                                setOpenMetaId(null);
+                                setActiveIndex((i) => Math.max(0, i - 1));
+                            }}
+                        >
+                            <ChevronRight size={18} />
+                            <span>السابق</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            className="btn-ghost"
+                            disabled={safeIndex >= items.length - 1}
+                            onClick={() => {
+                                setOpenMetaId(null);
+                                setActiveIndex((i) =>
+                                    Math.min(items.length - 1, i + 1)
+                                );
+                            }}
+                        >
+                            <span>التالي</span>
+                            <ChevronLeft size={18} />
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <div className="grid xl:grid-cols-2 gap-4">
+                    {items.map((item, idx) => renderCard(item, idx))}
+                </div>
+            )}
+        </div>
+    );
+}

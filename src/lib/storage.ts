@@ -21,6 +21,12 @@ export type LastRead = {
     updatedAt: number;
 };
 
+/** النسبة دائمًا بين 0 و100 */
+export function computeProgress(ayahNumber: number, totalAyahs: number, fallback = 0): number {
+    const raw = totalAyahs > 0 ? (ayahNumber / totalAyahs) * 100 : fallback;
+    return Number.isFinite(raw) ? Math.max(0, Math.min(100, Math.round(raw))) : 0;
+}
+
 /**
  * يقبل الشكل القديم ({surah, ayah}) أو الجديد، ويرجع الشكل الموحّد.
  * لو مفيش بيانات، يرجع null.
@@ -43,8 +49,11 @@ export function getLastRead(): LastRead | null {
             surahName: raw.surahName,
             ayahNumber: raw.ayahNumber,
             ayahText: typeof raw.ayahText === 'string' ? raw.ayahText : '',
-            progress:
-                typeof raw.progress === 'number' ? raw.progress : 0,
+            progress: computeProgress(
+                raw.ayahNumber,
+                typeof raw.totalAyahs === 'number' ? raw.totalAyahs : 0,
+                typeof raw.progress === 'number' ? raw.progress : 0
+            ),
             totalAyahs:
                 typeof raw.totalAyahs === 'number' ? raw.totalAyahs : 0,
             updatedAt:
@@ -73,6 +82,7 @@ export function getLastRead(): LastRead | null {
 export function saveLastRead(data: Omit<LastRead, 'updatedAt'>) {
     writeStorage(KEYS.lastRead, {
         ...data,
+        progress: computeProgress(data.ayahNumber, data.totalAyahs, data.progress),
         updatedAt: Date.now(),
     });
     if (typeof window !== 'undefined') {

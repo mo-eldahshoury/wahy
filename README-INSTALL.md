@@ -1,1 +1,0 @@
-Replace src/features/quran/Reader.tsx in your Wahy project. Requires the Arabic tafsir API route from earlier patches. Shortcuts while drawer open: Left/J next, Right/K previous, Home first, End last, 1 Muyassar, 2 Arabic Ibn Kathir, ? or / help, Escape close/help. Native form controls are excluded from shortcut handling. Full project build not verified.

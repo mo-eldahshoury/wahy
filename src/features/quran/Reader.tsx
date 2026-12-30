@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import type { Ayah, ReadingMode, QuranFontSize } from '@/types';
 import {
     KEYS,
@@ -11,8 +12,16 @@ import {
     saveLastRead,
 } from '@/lib/storage';
 import { useAudio } from '@/store/useAudioStore';
-import { RECITERS } from './services/quranApi';
-import { BookOpen, Rows3, Bookmark, Play, MessageSquare } from 'lucide-react';
+import { RECITERS, findReciterById } from '@/data/reciters';
+import { SurahNavBar, type SurahMeta } from '@/components/quran/SurahNavBar';
+import {
+    BookOpen,
+    Rows3,
+    Bookmark,
+    Play,
+    MessageSquare,
+    ListMusic,
+} from 'lucide-react';
 
 type Source = 'muyassar' | 'ibn-kathir-ar';
 
@@ -27,29 +36,158 @@ const sizes: Record<QuranFontSize, number> = {
     xl: 39,
 };
 
+const AUTO_ADVANCE_KEY = 'wahy-surah-auto-advance';
+
+const ALL_SURAHS: SurahMeta[] = [
+    { number: 1, nameAr: 'الفاتحة' },
+    { number: 2, nameAr: 'البقرة' },
+    { number: 3, nameAr: 'آل عمران' },
+    { number: 4, nameAr: 'النساء' },
+    { number: 5, nameAr: 'المائدة' },
+    { number: 6, nameAr: 'الأنعام' },
+    { number: 7, nameAr: 'الأعراف' },
+    { number: 8, nameAr: 'الأنفال' },
+    { number: 9, nameAr: 'التوبة' },
+    { number: 10, nameAr: 'يونس' },
+    { number: 11, nameAr: 'هود' },
+    { number: 12, nameAr: 'يوسف' },
+    { number: 13, nameAr: 'الرعد' },
+    { number: 14, nameAr: 'إبراهيم' },
+    { number: 15, nameAr: 'الحجر' },
+    { number: 16, nameAr: 'النحل' },
+    { number: 17, nameAr: 'الإسراء' },
+    { number: 18, nameAr: 'الكهف' },
+    { number: 19, nameAr: 'مريم' },
+    { number: 20, nameAr: 'طه' },
+    { number: 21, nameAr: 'الأنبياء' },
+    { number: 22, nameAr: 'الحج' },
+    { number: 23, nameAr: 'المؤمنون' },
+    { number: 24, nameAr: 'النور' },
+    { number: 25, nameAr: 'الفرقان' },
+    { number: 26, nameAr: 'الشعراء' },
+    { number: 27, nameAr: 'النمل' },
+    { number: 28, nameAr: 'القصص' },
+    { number: 29, nameAr: 'العنكبوت' },
+    { number: 30, nameAr: 'الروم' },
+    { number: 31, nameAr: 'لقمان' },
+    { number: 32, nameAr: 'السجدة' },
+    { number: 33, nameAr: 'الأحزاب' },
+    { number: 34, nameAr: 'سبأ' },
+    { number: 35, nameAr: 'فاطر' },
+    { number: 36, nameAr: 'يس' },
+    { number: 37, nameAr: 'الصافات' },
+    { number: 38, nameAr: 'ص' },
+    { number: 39, nameAr: 'الزمر' },
+    { number: 40, nameAr: 'غافر' },
+    { number: 41, nameAr: 'فصلت' },
+    { number: 42, nameAr: 'الشورى' },
+    { number: 43, nameAr: 'الزخرف' },
+    { number: 44, nameAr: 'الدخان' },
+    { number: 45, nameAr: 'الجاثية' },
+    { number: 46, nameAr: 'الأحقاف' },
+    { number: 47, nameAr: 'محمد' },
+    { number: 48, nameAr: 'الفتح' },
+    { number: 49, nameAr: 'الحجرات' },
+    { number: 50, nameAr: 'ق' },
+    { number: 51, nameAr: 'الذاريات' },
+    { number: 52, nameAr: 'الطور' },
+    { number: 53, nameAr: 'النجم' },
+    { number: 54, nameAr: 'القمر' },
+    { number: 55, nameAr: 'الرحمن' },
+    { number: 56, nameAr: 'الواقعة' },
+    { number: 57, nameAr: 'الحديد' },
+    { number: 58, nameAr: 'المجادلة' },
+    { number: 59, nameAr: 'الحشر' },
+    { number: 60, nameAr: 'الممتحنة' },
+    { number: 61, nameAr: 'الصف' },
+    { number: 62, nameAr: 'الجمعة' },
+    { number: 63, nameAr: 'المنافقون' },
+    { number: 64, nameAr: 'التغابن' },
+    { number: 65, nameAr: 'الطلاق' },
+    { number: 66, nameAr: 'التحريم' },
+    { number: 67, nameAr: 'الملك' },
+    { number: 68, nameAr: 'القلم' },
+    { number: 69, nameAr: 'الحاقة' },
+    { number: 70, nameAr: 'المعارج' },
+    { number: 71, nameAr: 'نوح' },
+    { number: 72, nameAr: 'الجن' },
+    { number: 73, nameAr: 'المزمل' },
+    { number: 74, nameAr: 'المدثر' },
+    { number: 75, nameAr: 'القيامة' },
+    { number: 76, nameAr: 'الإنسان' },
+    { number: 77, nameAr: 'المرسلات' },
+    { number: 78, nameAr: 'النبأ' },
+    { number: 79, nameAr: 'النازعات' },
+    { number: 80, nameAr: 'عبس' },
+    { number: 81, nameAr: 'التكوير' },
+    { number: 82, nameAr: 'الانفطار' },
+    { number: 83, nameAr: 'المطففين' },
+    { number: 84, nameAr: 'الانشقاق' },
+    { number: 85, nameAr: 'البروج' },
+    { number: 86, nameAr: 'الطارق' },
+    { number: 87, nameAr: 'الأعلى' },
+    { number: 88, nameAr: 'الغاشية' },
+    { number: 89, nameAr: 'الفجر' },
+    { number: 90, nameAr: 'البلد' },
+    { number: 91, nameAr: 'الشمس' },
+    { number: 92, nameAr: 'الليل' },
+    { number: 93, nameAr: 'الضحى' },
+    { number: 94, nameAr: 'الشرح' },
+    { number: 95, nameAr: 'التين' },
+    { number: 96, nameAr: 'العلق' },
+    { number: 97, nameAr: 'القدر' },
+    { number: 98, nameAr: 'البينة' },
+    { number: 99, nameAr: 'الزلزلة' },
+    { number: 100, nameAr: 'العاديات' },
+    { number: 101, nameAr: 'القارعة' },
+    { number: 102, nameAr: 'التكاثر' },
+    { number: 103, nameAr: 'العصر' },
+    { number: 104, nameAr: 'الهمزة' },
+    { number: 105, nameAr: 'الفيل' },
+    { number: 106, nameAr: 'قريش' },
+    { number: 107, nameAr: 'الماعون' },
+    { number: 108, nameAr: 'الكوثر' },
+    { number: 109, nameAr: 'الكافرون' },
+    { number: 110, nameAr: 'النصر' },
+    { number: 111, nameAr: 'المسد' },
+    { number: 112, nameAr: 'الإخلاص' },
+    { number: 113, nameAr: 'الفلق' },
+    { number: 114, nameAr: 'الناس' },
+];
+
 export function Reader({
     surah,
+    surahs = ALL_SURAHS,
 }: {
     surah: { number: number; name: string; ayahs: Ayah[] };
+    surahs?: SurahMeta[];
 }) {
+    const router = useRouter();
     const [mode, setMode] = useState<ReadingMode>('ayah');
     const [size, setSize] = useState<QuranFontSize>('lg');
     const [selected, setSelected] = useState<number | null>(null);
     const [source, setSource] = useState<Source>('muyassar');
     const [tafsir, setTafsir] = useState('');
     const [loading, setLoading] = useState(false);
-    const [reciter, setReciter] = useState<string>(RECITERS[0].id);
     const [bookmarks, setBookmarks] = useState<string[]>([]);
     const [help, setHelp] = useState(false);
+    const [autoAdvance, setAutoAdvance] = useState(false);
 
     const requestId = useRef(0);
-    const { setTrack } = useAudio();
+    const dialogRef = useRef<HTMLElement>(null);
+    const { reciter, setReciterId, setTrack, playAyah } = useAudio();
 
     useEffect(() => {
         const s = getSettings();
         setMode(s.readingMode);
         setSize(s.fontSize);
         setBookmarks(readStorage<string[]>(KEYS.bookmarks, []));
+
+        try {
+            setAutoAdvance(localStorage.getItem(AUTO_ADVANCE_KEY) === '1');
+        } catch {
+            // تجاهل أخطاء التخزين
+        }
 
         const onSettings = () => {
             const next = getSettings();
@@ -61,11 +199,18 @@ export function Reader({
         return () => window.removeEventListener('wahy-settings', onSettings);
     }, []);
 
-    /**
-     * حفظ آخر قراءة كاملة (surahName + ayahText + progress)
-     * عشان Dashboard يعرضها بدل الكهف الثابتة.
-     * يستخدم helper المركزي من lib/storage.ts
-     */
+    const handleToggleAutoAdvance = useCallback(() => {
+        setAutoAdvance((prev) => {
+            const next = !prev;
+            try {
+                localStorage.setItem(AUTO_ADVANCE_KEY, next ? '1' : '0');
+            } catch {
+                // تجاهل أخطاء التخزين
+            }
+            return next;
+        });
+    }, []);
+
     const handleSaveLastRead = useCallback(
         (ayahNumber: number) => {
             const ayah = surah.ayahs[ayahNumber - 1];
@@ -105,23 +250,31 @@ export function Reader({
     }
 
     function play(n?: number) {
-        const r = RECITERS.find((x) => x.id === reciter) ?? RECITERS[0];
+        const chosen = findReciterById(reciter.id);
+
+        if (n) {
+            const ayahObj = surah.ayahs[n - 1];
+            playAyah({
+                surah: surah.number,
+                ayah: n,
+                surahNameAr: surah.name,
+                reciterId: chosen.id,
+                playing: true,
+                ayahGlobalNumber: ayahObj?.number,
+            });
+            handleSaveLastRead(n);
+            return;
+        }
+
+        // تشغيل السورة كاملة مباشرة بدون fallback آية واحدة
         setTrack({
-            src: n
-                ? `https://cdn.islamic.network/quran/audio/128/${r.id}/${surah.ayahs[n - 1].number}.mp3`
-                : `https://cdn.islamic.network/quran/audio-surah/128/${r.id}/${surah.number}.mp3`,
-            title: `${surah.name}${n ? ' · الآية ' + n : ''}`,
-            reciter: { ...r },
+            src: `https://cdn.islamic.network/quran/audio-surah/128/${chosen.apiEdition}/${surah.number}.mp3`,
+            title: `${surah.name} · السورة كاملة`,
+            reciter: chosen,
             playing: true,
         });
-
-        // لو شغّل آية محددة، احفظها كآخر قراءة
-        if (n) handleSaveLastRead(n);
     }
 
-    /**
-     * إيقاف المشغّل وإخفاؤه (يُستخدم لما تغلق التفسير أو تنتقل لسورة تانية)
-     */
     function stopAudio() {
         setTrack(null);
     }
@@ -133,7 +286,6 @@ export function Reader({
         setLoading(true);
         setTafsir('');
 
-        // حفظ آخر قراءة كاملة
         handleSaveLastRead(n);
 
         try {
@@ -196,6 +348,10 @@ export function Reader({
         }
     }
 
+    useEffect(() => {
+        if (selected !== null) dialogRef.current?.focus();
+    }, [selected]);
+
     const fontSize = sizes[size];
     const juz = surah.ayahs[0]?.juz ?? '—';
     const page = surah.ayahs[0]?.page ?? '—';
@@ -203,9 +359,27 @@ export function Reader({
     return (
         <div className="space-y-6">
             <div className="wahy-card flex flex-wrap gap-4 justify-between items-center">
-                <div>
-                    <p className="gold text-sm">رواية حفص عن عاصم</p>
-                    <h1 className="text-3xl font-bold">{surah.name}</h1>
+                <div className="flex flex-wrap items-center gap-3">
+                    <div>
+                        <p className="gold text-sm">رواية حفص عن عاصم</p>
+                        <h1 className="text-3xl font-bold">{surah.name}</h1>
+                    </div>
+
+                    <div className="soft rounded-xl px-3 py-1.5 flex items-center gap-2">
+                        <ListMusic className="w-4 h-4 text-[var(--gold-text)] shrink-0" />
+                        <select
+                            aria-label="اختر سورة"
+                            value={surah.number}
+                            onChange={(e) => router.push(`/quran/${Number(e.target.value)}`)}
+                            className="bg-transparent text-sm font-semibold focus:outline-none cursor-pointer"
+                        >
+                            {surahs.map((s) => (
+                                <option key={s.number} value={s.number}>
+                                    {s.number}. {s.nameAr}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -238,12 +412,12 @@ export function Reader({
                     <select
                         className="soft"
                         aria-label="القارئ"
-                        value={reciter}
-                        onChange={(e) => setReciter(e.target.value)}
+                        value={reciter.id}
+                        onChange={(e) => setReciterId(e.target.value)}
                     >
                         {RECITERS.map((r) => (
                             <option key={r.id} value={r.id}>
-                                {r.name}
+                                {r.nameAr}
                             </option>
                         ))}
                     </select>
@@ -252,7 +426,6 @@ export function Reader({
                         استمع للسورة
                     </button>
 
-                    {/* زر إيقاف المشغّل */}
                     <button
                         className="soft"
                         onClick={stopAudio}
@@ -275,8 +448,7 @@ export function Reader({
                         return (
                             <article
                                 key={a.number}
-                                className={`wahy-card ayah-card ${isSelected ? 'ring-1 ring-[#830000]/60 bg-[var(--tint)]/45' : ''
-                                    }`}
+                                className={`wahy-card ayah-card ${isSelected ? 'ring-1 ring-[#830000]/60 bg-[var(--tint)]/45' : ''}`}
                                 id={`ayah-${a.numberInSurah}`}
                             >
                                 <span className="ayah-number">
@@ -344,28 +516,38 @@ export function Reader({
                                 <span
                                     key={a.number}
                                     id={`ayah-${a.numberInSurah}`}
-                                    className={`verse rounded-md px-1 transition-colors ${isSelected
-                                        ? 'bg-[var(--tint)] ring-1 ring-[#830000]/50'
-                                        : ''
-                                        }`}
+                                    className="verse"
+                                    data-selected={isSelected}
+                                    role="button"
+                                    tabIndex={0}
+                                    title="افتح التفسير"
+                                    onClick={() => void open(a.numberInSurah)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            void open(a.numberInSurah);
+                                        }
+                                    }}
                                 >
-                                    <button
-                                        type="button"
-                                        onClick={() => void open(a.numberInSurah)}
-                                        title="افتح التفسير"
-                                        className="inline text-inherit"
-                                    >
-                                        {a.text}{' '}
-                                        <span className="madinah-ayah-marker">
-                                            ﴿{a.numberInSurah.toLocaleString('ar-EG')}﴾
-                                        </span>{' '}
-                                    </button>
+                                    {a.text}{' '}
+                                    <span className="madinah-ayah-marker">
+                                        ﴿{a.numberInSurah.toLocaleString('ar-EG')}﴾
+                                    </span>{' '}
                                 </span>
                             );
                         })}
                     </div>
                 </article>
             )}
+
+            <SurahNavBar
+                currentNumber={surah.number}
+                surahs={surahs}
+                autoAdvance={autoAdvance}
+                onToggleAutoAdvance={handleToggleAutoAdvance}
+                onSelectSurah={(n) => router.push(`/quran/${n}`)}
+                showSelector={false}
+            />
 
             {selected !== null && (
                 <div
@@ -375,6 +557,8 @@ export function Reader({
                     }}
                 >
                     <section
+                        ref={dialogRef}
+                        tabIndex={-1}
                         role="dialog"
                         aria-modal="true"
                         aria-label="تفسير الآية"

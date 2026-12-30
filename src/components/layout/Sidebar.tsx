@@ -17,11 +17,11 @@ const MAIN_NAV = [
     { href: '/quran', label: 'المصحف الشريف', icon: BookOpen },
     { href: '/adhkar', label: 'الأذكار والورد', icon: Sparkles },
     { href: '/prayer-times', label: 'مواقيت الصلاة', icon: Clock },
-    { href: '/prayer-times?tab=qibla', label: 'القبلة', icon: Compass },
+    { href: '/qibla', label: 'القبلة', icon: Compass },
 ];
 
 const BOTTOM_NAV = [
-    { href: '/favorites', label: 'المفضلة', icon: Heart },
+    { href: '/quran?bookmarks=1', label: 'العلامات المرجعية', icon: Heart },
     { href: '/settings', label: 'الإعدادات', icon: Settings },
 ];
 
@@ -29,22 +29,14 @@ export function Sidebar() {
     const pathname = usePathname();
 
     const isActive = (href: string) => {
+        if (href.includes('?')) return false;
         if (href === '/') return pathname === '/';
         const base = href.split('?')[0];
         return pathname === base || pathname.startsWith(base + '/');
     };
 
     return (
-        <aside className="sidebar hidden lg:flex lg:flex-col">
-            {/* Brand */}
-            <div className="mb-8 flex items-center gap-3 px-2">
-                <div className="brand-icon">❖</div>
-                <div>
-                    <div className="text-xl font-bold">وحي</div>
-                    <div className="muted text-xs">المصحف والأذكار</div>
-                </div>
-            </div>
-
+        <aside className="sidebar hidden lg:flex lg:flex-col" aria-label="التنقل الجانبي">
             {/* Main nav */}
             <nav className="flex flex-1 flex-col gap-1">
                 {MAIN_NAV.map((item) => {
@@ -54,6 +46,7 @@ export function Sidebar() {
                         <Link
                             key={item.href}
                             href={item.href}
+                            aria-current={active ? 'page' : undefined}
                             className={`nav-link ${active ? 'active' : ''}`}
                         >
                             <Icon size={20} />
@@ -75,6 +68,7 @@ export function Sidebar() {
                         <Link
                             key={item.href}
                             href={item.href}
+                            aria-current={active ? 'page' : undefined}
                             className={`nav-link ${active ? 'active' : ''}`}
                         >
                             <Icon size={20} />

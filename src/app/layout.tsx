@@ -22,13 +22,18 @@ export const metadata: Metadata = {
     title: 'وحي — القرآن الكريم',
     description: 'القرآن والأذكار ومواقيت الصلاة',
     manifest: '/manifest.json',
+    icons: {
+        icon: [
+            { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+            { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        ],
+        apple: '/apple-icon.png',
+    },
 };
 
 export const viewport: Viewport = {
-    themeColor: [
-        { media: '(prefers-color-scheme: light)', color: '#f7f4f0' },
-        { media: '(prefers-color-scheme: dark)', color: '#120b0b' },
-    ],
+    themeColor: '#961418',
+    viewportFit: 'cover',
     width: 'device-width',
     initialScale: 1,
     maximumScale: 5,

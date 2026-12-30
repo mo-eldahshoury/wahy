@@ -1,103 +1,127 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useTheme } from 'next-themes';
-import { Search, Sun, Moon, MapPin, WifiOff } from 'lucide-react';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { MapPin, Search, SlidersHorizontal, Sun, Moon } from 'lucide-react';
 
-const FONT_SIZES = ['A', 'A+', 'A++'] as const;
-type FontSize = (typeof FONT_SIZES)[number];
+interface TopBarProps {
+    searchQuery: string;
+    onSearchChange: (value: string) => void;
+    onSearchSubmit?: (e: React.FormEvent) => void;
+    locationLabel?: string;
+    isDark: boolean;
+    onToggleTheme: () => void;
+    onOpenFontControls?: () => void;
+    logoSrc?: string;
+}
 
-export function TopBar() {
-    const { resolvedTheme, setTheme } = useTheme();
-    const [mounted, setMounted] = useState(false);
-    const [fontIdx, setFontIdx] = useState(0);
-    const [online, setOnline] = useState(true);
-
-    useEffect(() => setMounted(true), []);
-
-    useEffect(() => {
-        const update = () => setOnline(navigator.onLine);
-        update();
-        window.addEventListener('online', update);
-        window.addEventListener('offline', update);
-        return () => {
-            window.removeEventListener('online', update);
-            window.removeEventListener('offline', update);
-        };
-    }, []);
-
-    const toggleTheme = () => {
-        setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
-    };
-
-    const cycleFont = () => {
-        setFontIdx((i) => (i + 1) % FONT_SIZES.length);
-    };
+export function TopBar({
+    searchQuery,
+    onSearchChange,
+    onSearchSubmit,
+    locationLabel = 'مصر',
+    isDark,
+    onToggleTheme,
+    onOpenFontControls,
+    logoSrc = '/logo-wahy.png',
+}: TopBarProps) {
+    const [imgFailed, setImgFailed] = useState(false);
 
     return (
-        <header className="topbar">
-            {/* Theme toggle */}
-            <button
-                type="button"
-                onClick={toggleTheme}
-                className="icon-btn"
-                aria-label="تبديل الوضع"
-                title="تبديل الوضع"
+        <header className="topbar" dir="rtl">
+            <Link
+                href="/"
+                className="flex items-center gap-3 shrink-0 no-underline"
+                aria-label="وحي — القرآن الكريم والأذكار"
             >
-                {mounted && resolvedTheme === 'dark' ? (
-                    <Sun size={18} />
-                ) : (
-                    <Moon size={18} />
-                )}
-            </button>
+                <span className="wahy-topbar-logo">
+                    {!imgFailed ? (
+                        <img
+                            src={logoSrc}
+                            alt="شعار وحي"
+                            onError={() => setImgFailed(true)}
+                        />
+                    ) : (
+                        <span className="font-bold text-sm">وحي</span>
+                    )}
+                </span>
+                <span className="leading-tight">
+                    <span className="font-bold text-[15px] text-[var(--text)]">
+                        وحي
+                    </span>
+                    <span className="hidden md:inline mx-1.5 text-[var(--muted)]">
+                        —
+                    </span>
+                    <span className="hidden md:inline text-[13px] font-medium text-[var(--muted)]">
+                        القرآن الكريم والأذكار
+                    </span>
+                </span>
+            </Link>
 
-            {/* Font size cycler */}
-            <button
-                type="button"
-                onClick={cycleFont}
-                className="icon-btn tabular font-bold"
-                aria-label="حجم خط المصحف"
-                title={`حجم الخط: ${FONT_SIZES[fontIdx]}`}
+            <form
+                onSubmit={onSearchSubmit ?? ((e) => e.preventDefault())}
+                className="searchbox"
+                role="search"
             >
-                {FONT_SIZES[fontIdx]}
-            </button>
-
-            {/* Search */}
-            <div className="searchbox">
-                <Search size={18} className="muted shrink-0" />
+                <Search className="w-4 h-4 text-[var(--muted)] shrink-0" />
                 <input
                     type="search"
+                    value={searchQuery}
+                    onChange={(e) => onSearchChange(e.target.value)}
                     placeholder="ابحث في المصحف، الأذكار أو الأدعية..."
                     aria-label="بحث"
                 />
-            </div>
+            </form>
 
-            {/* Location */}
-            <span
-                className="hidden items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold sm:inline-flex"
-                style={{ background: 'var(--tint)', color: 'var(--brand)' }}
-            >
-                <MapPin size={14} />
-                مصر
-            </span>
-
-            {/* Narration */}
-            <span className="muted hidden text-xs md:inline">رواية حفص عن عاصم</span>
-
-            {/* Offline indicator */}
-            {!online && (
-                <span
-                    className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold"
-                    style={{
-                        background: 'var(--warn-bg)',
-                        color: 'var(--warn-text)',
-                        border: '1px solid var(--warn-border)',
-                    }}
+            <div className="flex items-center gap-2 shrink-0">
+                <Link
+                    href="/prayer-times"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[var(--border)] bg-[var(--subtle)] text-[13px] font-medium text-[var(--text)] hover:border-[var(--gold)] no-underline"
+                    title="مواقيت الصلاة والموقع"
                 >
-                    <WifiOff size={14} />
-                    غير متصل
-                </span>
-            )}
+                    <MapPin className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+                    <span>{locationLabel}</span>
+                </Link>
+
+                {onOpenFontControls ? (
+                    <button
+                        type="button"
+                        onClick={onOpenFontControls}
+                        className="icon-btn rounded-xl"
+                        aria-label="إعدادات الخط والعرض"
+                        title="إعدادات الخط والعرض"
+                    >
+                        <SlidersHorizontal className="w-4 h-4" />
+                    </button>
+                ) : (
+                    <Link
+                        href="/settings"
+                        className="icon-btn rounded-xl no-underline"
+                        aria-label="الإعدادات"
+                        title="الإعدادات"
+                    >
+                        <SlidersHorizontal className="w-4 h-4" />
+                    </Link>
+                )}
+
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isDark}
+                    aria-label={isDark ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}
+                    onClick={onToggleTheme}
+                    className="theme-switch"
+                    title={isDark ? 'الوضع الليلي' : 'الوضع النهاري'}
+                >
+                    <span className="theme-switch__thumb">
+                        {isDark ? (
+                            <Moon className="w-3.5 h-3.5" />
+                        ) : (
+                            <Sun className="w-3.5 h-3.5" />
+                        )}
+                    </span>
+                </button>
+            </div>
         </header>
     );
 }

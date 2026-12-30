@@ -9,7 +9,7 @@ const TABS = [
     { href: '/quran', label: 'المصحف', icon: BookOpen },
     { href: '/adhkar', label: 'الأذكار', icon: Sparkles },
     { href: '/prayer-times', label: 'الصلاة', icon: Clock },
-    { href: '/prayer-times?tab=qibla', label: 'القبلة', icon: Compass },
+    { href: '/qibla', label: 'القبلة', icon: Compass },
 ];
 
 export function MobileBottomNav() {
