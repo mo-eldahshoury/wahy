@@ -1,0 +1,1 @@
+import type{Coordinates}from '@/types';export function calculateQibla({latitude,longitude}:Coordinates){const r=Math.PI/180,p1=latitude*r,p2=21.4225*r,d=(39.8262-longitude)*r;return (Math.atan2(Math.sin(d)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(d))/r+360)%360}

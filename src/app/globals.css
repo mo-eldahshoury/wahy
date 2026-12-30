@@ -1,0 +1,663 @@
+@import "tailwindcss";
+
+/* ============================================================
+   وحي — Wahy | Design Tokens
+   Light: Warm White + Burgundy #830000 + Muted Gold
+   Dark:  Espresso + Burgundy #830000 + Warm Gold
+   ============================================================ */
+
+:root {
+    /* Surfaces */
+    --bg: #f7f4f0;
+    --card: #ffffff;
+    --subtle: #f1e9e6;
+    --border: #e3d5d0;
+
+    /* Text */
+    --text: #1d1212;
+    --muted: #635252;
+
+    /* Brand */
+    --emerald: #830000;
+    /* legacy name — kept for compatibility */
+    --brand: var(--emerald);
+    /* preferred alias */
+    --brand-hover: #9a1a1a;
+    --tint: #f8eaea;
+
+    /* Gold */
+    --gold: #c69c49;
+    --gold-ink: #231907;
+
+    /* Offline / warning */
+    --warn-bg: #fef3c7;
+    --warn-text: #92400e;
+    --warn-border: #fde68a;
+}
+
+.dark {
+    --bg: #120b0b;
+    --card: #1b1010;
+    --subtle: #241515;
+    --border: #381e1e;
+
+    --text: #f7f1ef;
+    --muted: #b8a4a4;
+
+    --emerald: #830000;
+    --brand: var(--emerald);
+    --brand-hover: #b52a2a;
+    --tint: #2b1111;
+
+    --gold: #d4ae60;
+    --gold-ink: #160d0d;
+
+    --warn-bg: #3a2a0a;
+    --warn-text: #d4ae60;
+    --warn-border: #5c4310;
+}
+
+/* ============================================================
+   Tailwind v4 @theme — expose tokens as utilities
+   (bg-brand, text-gold, border-border, etc.)
+   ============================================================ */
+@theme inline {
+    --color-bg: var(--bg);
+    --color-card: var(--card);
+    --color-subtle: var(--subtle);
+    --color-border: var(--border);
+    --color-text: var(--text);
+    --color-muted: var(--muted);
+    --color-brand: var(--brand);
+    --color-brand-hover: var(--brand-hover);
+    --color-tint: var(--tint);
+    --color-gold: var(--gold);
+    --color-gold-ink: var(--gold-ink);
+}
+
+/* ============================================================
+   Base reset
+   ============================================================ */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--bg);
+    color: var(--text);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui), Tahoma, sans-serif;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Theme transition only on color properties (not layout) */
+html * {
+    transition: border-color 0.25s ease, background-color 0.25s ease,
+        color 0.25s ease;
+}
+
+/* ============================================================
+   Controls
+   ============================================================ */
+button,
+a {
+    transition: all 0.2s;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.dark :focus-visible {
+    outline-color: var(--gold);
+}
+
+/* ============================================================
+   Typography helpers
+   ============================================================ */
+.muted {
+    color: var(--muted);
+}
+
+.gold {
+    color: var(--gold);
+}
+
+.font-quran,
+.quran-text {
+    font-family: var(--font-quran), Amiri, serif;
+    line-height: 2.25;
+}
+
+.ornament {
+    color: var(--gold);
+    letter-spacing: 0.4em;
+}
+
+/* Tabular numerals — counters, timers, ayah numbers, prayer times */
+.tabular,
+.counter,
+.timer,
+time,
+.ayah-number,
+.prayer-time {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Cards
+   ============================================================ */
+.wahy-card,
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.03);
+}
+
+.wahy-card:hover {
+    border-color: color-mix(in srgb, var(--gold) 50%, var(--border));
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+    background: var(--brand);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 11px 17px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+}
+
+.btn:hover {
+    background: var(--brand-hover);
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: var(--gold-ink);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-gold:hover {
+    filter: brightness(0.95);
+}
+
+.soft,
+.icon-btn {
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.soft:hover,
+.icon-btn:hover {
+    background: var(--tint);
+    border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+}
+
+/* ============================================================
+   Sidebar (desktop, sticky right)
+   ============================================================ */
+.sidebar {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 256px;
+    background: var(--card);
+    border-left: 1px solid var(--border);
+    padding: 28px 16px;
+    z-index: 30;
+}
+
+.brand-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    background: var(--tint);
+    color: var(--gold);
+    border: 1px solid var(--brand);
+    border-radius: 18px;
+    font-size: 35px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nav-link:hover {
+    background: var(--tint);
+    color: var(--text);
+    box-shadow: inset -3px 0 0 var(--brand);
+}
+
+.nav-link.active {
+    background: var(--brand);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.nav-link.active:hover {
+    background: var(--brand-hover);
+    color: #ffffff;
+}
+
+/* ============================================================
+   TopBar
+   ============================================================ */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.searchbox {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 15px;
+    max-width: 520px;
+    flex: 1;
+}
+
+.searchbox:focus-within {
+    border-color: var(--brand);
+}
+
+.searchbox input {
+    background: transparent;
+    outline: none;
+    min-width: 0;
+    width: 100%;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.searchbox input::placeholder {
+    color: var(--muted);
+}
+
+/* ============================================================
+   Page wrapper
+   ============================================================ */
+.page-wrap {
+    max-width: 1280px;
+    margin: auto;
+    padding: 30px 24px 160px;
+}
+
+/* ============================================================
+   Bottom nav (mobile)
+   ============================================================ */
+.bottomnav {
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 35;
+    display: flex;
+    justify-content: space-around;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 10px 3px calc(10px + env(safe-area-inset-bottom));
+}
+
+.bottomnav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--muted);
+    max-width: 20%;
+    text-decoration: none;
+}
+
+.bottomnav a.active {
+    color: var(--gold);
+    font-weight: 700;
+}
+
+/* ============================================================
+   Audio player
+   ============================================================ */
+.audio-player {
+    position: fixed;
+    z-index: 34;
+    bottom: 82px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px;
+}
+
+.audio-player audio {
+    max-width: 240px;
+    width: 100%;
+}
+
+.audio-offline {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border: 1px solid var(--warn-border);
+}
+
+/* ============================================================
+   Offline badge
+   ============================================================ */
+.offline-badge {
+    background: var(--tint);
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+/* ============================================================
+   Arch banner (Next Prayer)
+   ============================================================ */
+.wahy-arch-banner {
+    background:
+        radial-gradient(ellipse at 80% 0%,
+            color-mix(in srgb, var(--gold) 22%, transparent),
+            transparent 52%),
+        radial-gradient(ellipse at 0% 100%,
+            color-mix(in srgb, var(--brand) 18%, transparent),
+            transparent 70%),
+        var(--card);
+}
+
+/* ============================================================
+   Progress
+   ============================================================ */
+.progress {
+    height: 7px;
+    border-radius: 10px;
+    background: var(--subtle);
+    overflow: hidden;
+}
+
+.progress>span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand), var(--gold));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+/* ============================================================
+   Ayah (list mode)
+   ============================================================ */
+.ayah-card {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+.ayah-number {
+    display: grid;
+    place-items: center;
+    min-width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--tint);
+    color: var(--gold);
+    border: 1px solid color-mix(in srgb, var(--brand) 55%, var(--border));
+    font-weight: bold;
+}
+
+/* ============================================================
+   Madinah Mushaf Layout
+   ============================================================ */
+.mushaf-page,
+.madinah-frame {
+    background: var(--card);
+    border: 2px solid rgb(131 0 0 / 0.85);
+    box-shadow:
+        inset 0 0 0 5px var(--card),
+        inset 0 0 0 6.5px color-mix(in srgb, var(--gold) 55%, transparent);
+    border-radius: 20px;
+    padding: 24px;
+    text-align: justify;
+}
+
+.dark .mushaf-page,
+.dark .madinah-frame {
+    border-color: rgb(131 0 0 / 0.92);
+    box-shadow:
+        inset 0 0 0 5px #1b1010,
+        inset 0 0 0 6.5px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+.madinah-surah-banner {
+    background: var(--tint);
+    border: 1px solid color-mix(in srgb, var(--brand) 65%, var(--gold));
+    color: var(--text);
+    border-radius: 14px;
+    padding: 10px 16px;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.madinah-text {
+    font-family: var(--font-quran), Amiri, serif;
+    color: var(--text);
+    line-height: 2.45;
+    text-align: justify;
+    text-align-last: center;
+}
+
+.madinah-ayah-marker {
+    color: var(--gold);
+    font-weight: 700;
+    margin-inline: 4px;
+}
+
+.mushaf-page .verse {
+    display: inline;
+    line-height: 2.5;
+}
+
+.mushaf-page .verse button {
+    display: inline;
+    text-align: inherit;
+}
+
+/* ============================================================
+   Reading mode segment (Ayah-by-Ayah / Full Mushaf)
+   ============================================================ */
+.reading-segment {
+    display: inline-flex;
+    background: var(--subtle);
+    padding: 5px;
+    border-radius: 14px;
+    gap: 4px;
+}
+
+.reading-segment button {
+    padding: 9px 15px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.reading-segment button.active {
+    background: var(--brand);
+    color: #ffffff;
+}
+
+/* ============================================================
+   Qibla compass
+   ============================================================ */
+.compass-ring {
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    position: relative;
+}
+
+.compass-needle {
+    color: var(--brand);
+    transition: transform 0.3s ease;
+}
+
+.compass-kaaba {
+    color: var(--gold);
+}
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+.bg-brand {
+    background: var(--brand);
+}
+
+.bg-brand-hover:hover {
+    background: var(--brand-hover);
+}
+
+.text-brand {
+    color: var(--brand);
+}
+
+.text-gold {
+    color: var(--gold);
+}
+
+.border-brand {
+    border-color: var(--brand);
+}
+
+/* Dark-mode contrast guard:
+   never use #830000 as small body text on dark surfaces */
+.dark small.text-brand,
+.dark .on-dark.text-brand {
+    color: var(--gold);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (min-width: 1024px) {
+    .bottomnav {
+        display: none;
+    }
+
+    .audio-player {
+        right: 270px;
+        bottom: 12px;
+        left: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    .topbar {
+        padding: 12px;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .searchbox {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .page-wrap {
+        padding: 18px 12px 165px;
+    }
+
+    .wahy-card,
+    .card,
+    .mushaf-page,
+    .madinah-frame {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    .audio-player audio {
+        max-width: 100%;
+    }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
