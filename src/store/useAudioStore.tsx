@@ -31,6 +31,8 @@ type AudioContextValue = {
     reciter: Reciter;
     setReciterId: (id: string) => void;
     syncAyah: number;
+    pageSurah: number; // سورة صفحة المصحف المعروضة
+    setPageSurah: (surah: number) => void;
     setSyncAyah: (ayah: number) => void;
     playAyah: (params: {
         surah: number;
@@ -108,11 +110,12 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     );
 
     const [syncAyah, setSyncAyah] = useState(0);
+    const [pageSurah, setPageSurah] = useState(0);
     useEffect(() => setSyncAyah(0), [track]);
 
     return (
         <AudioContext.Provider
-            value={{ track, setTrack, reciter, setReciterId, playAyah, syncAyah, setSyncAyah }}
+            value={{ track, setTrack, reciter, setReciterId, playAyah, syncAyah, setSyncAyah, pageSurah, setPageSurah }}
         >
             {children}
         </AudioContext.Provider>

@@ -10,15 +10,14 @@ const KEY = 'wahy:reminders:v1';
 export const DEFAULTS: Reminders = {
     prayer: false, lead: 10, atTime: true,
     adhan: false, muted: false, short: true, muezzin: 'a9',
-    morning: { on: false, time: '06:00' },
-    evening: { on: false, time: '17:00' },
+    morning: { on: false, time: '' }, // فارغ: تلقائي بعد الفجر
+    evening: { on: false, time: '' }, // فارغ: تلقائي بعد العصر
     wird: { on: false, time: '21:00' },
 };
 // تسجيلات تُبث من CDN الخاص بـ AlAdhan
 export const MUEZZINS = [
     { id: 'a9', name: 'مشاري العفاسي', file: 'a9.mp3' },
-    { id: 'a1', name: 'أحمد النفيس', file: 'a1.mp3' },
-    { id: 'a11', name: 'منصور الزهراني', file: 'a11-mansour-al-zahrani.mp3' },
+    { id: 'a11', name: ' ناصر القطامى', file: 'a11-mansour-al-zahrani.mp3' },
 ];
 
 export const getReminders = (): Reminders => ({ ...DEFAULTS, ...readStorage<Partial<Reminders>>(KEY, {}) });

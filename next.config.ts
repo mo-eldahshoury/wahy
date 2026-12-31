@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
+    async rewrites() {
+        // لا تُقدَّم الأرشيفات المضغوطة من public
+        return { beforeFiles: [{ source: '/:file(.*\\.(?:zip|bz2|gz))', destination: '/_not-found' }], afterFiles: [], fallback: [] };
+    },
     async redirects() {
         return [
             { source: '/quran/:surah', destination: '/quran?surah=:surah', permanent: false },

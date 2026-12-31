@@ -1,7 +1,8 @@
 'use client';
 
-import { ReactNode, useEffect, useState, useCallback, useRef } from 'react';
+import { ReactNode, useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTheme } from 'next-themes';
 import { Sidebar } from './Sidebar';
 import { ServiceWorkerRegistration } from './ServiceWorkerRegistration';
 import { ReminderScheduler } from '@/features/reminders/ReminderScheduler';
@@ -10,58 +11,22 @@ import { MobileBottomNav } from './MobileBottomNav';
 import { FloatingAudioPlayer } from '@/components/audio/FloatingAudioPlayer';
 import { AudioProvider } from '@/store/useAudioStore';
 
-const THEME_STORAGE_KEY = 'wahy-theme';
-
 export function AppShell({ children }: { children: ReactNode }) {
     const router = useRouter();
-    const [isDark, setIsDark] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
-    const isHydratedRef = useRef(false);
-
-    useEffect(() => {
-        try {
-            const saved = localStorage.getItem(THEME_STORAGE_KEY);
-            const prefersDark =
-                window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-            const initialDark = saved ? saved === 'dark' : prefersDark;
-
-            setIsDark(initialDark);
-            document.documentElement.classList.toggle('dark', initialDark);
-            document.documentElement.setAttribute(
-                'data-theme',
-                initialDark ? 'dark' : 'light'
-            );
-        } catch {
-            // تجاهل أخطاء التخزين
-        } finally {
-            isHydratedRef.current = true;
-        }
-    }, []);
-
-    useEffect(() => {
-        if (!isHydratedRef.current) return;
-        try {
-            document.documentElement.classList.toggle('dark', isDark);
-            document.documentElement.setAttribute(
-                'data-theme',
-                isDark ? 'dark' : 'light'
-            );
-            localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
-            window.dispatchEvent(
-                new CustomEvent('wahy-settings', { detail: { dark: isDark } })
-            );
-        } catch {
-            // تجاهل أخطاء التخزين
-        }
-    }, [isDark]);
-
+    // next-themes هو المصدر الوحيد للمظهر
+    const { resolvedTheme, setTheme } = useTheme();
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
+    const isDark = mounted && resolvedTheme === 'dark';
     const handleToggleTheme = useCallback(() => {
-        setIsDark((prev) => !prev);
-    }, []);
+        setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    }, [setTheme]);
 
     const handleSearchSubmit = useCallback(
         (e: React.FormEvent) => {
             e.preventDefault();
+            (document.activeElement as HTMLElement | null)?.blur(); // أغلق لوحة المفاتيح
             const q = searchQuery.trim();
             router.push(q ? `/quran?q=${encodeURIComponent(q)}` : '/quran');
         },

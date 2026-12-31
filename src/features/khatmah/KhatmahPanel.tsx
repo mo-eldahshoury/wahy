@@ -51,7 +51,7 @@ export function KhatmahPanel({ page }: { page: number }) {
                 <input type="checkbox" checked={wird.on} onChange={(e) => saveReminders({ wird: { ...wird, on: e.target.checked } })} />
                 تذكير الورد
                 <input type="time" className="soft !w-auto" value={wird.time} onChange={(e) => saveReminders({ wird: { ...wird, time: e.target.value } })} />
-                <Link className="gold" href="/settings">إذن الإشعارات</Link>
+                <Link className="gold" href="/notifications">إذن الإشعارات</Link>
             </label>
         </section>
     );

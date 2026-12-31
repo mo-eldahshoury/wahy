@@ -1,41 +1,11 @@
-import React from "react";
-
-interface SurahHeaderFrameProps {
-  surahName: string;
-  className?: string;
-}
-
-export function SurahHeaderFrame({
-  surahName,
-  className = "",
-}: SurahHeaderFrameProps) {
-  return (
-    <div
-      className={`my-3 flex w-full items-center justify-center select-none ${className}`}
-      aria-label={surahName}
-    >
-      <div className="relative flex w-full max-w-[680px] items-center justify-center rounded-2xl border border-[#C89D3C]/80 bg-[#5C1A2B]/85 px-10 py-2.5 shadow-sm dark:border-[#D4AF37]/80 dark:bg-[#2A171C]">
-        {/* وردة يسار */}
-        <span
-          aria-hidden="true"
-          className="absolute -left-3 flex h-7 w-7 items-center justify-center rounded-full border border-[#E5C158] bg-[#7A243A] text-[11px] text-[#F5DC8C] dark:bg-[#3A1E26]"
-        >
-          ✦
-        </span>
-
-        {/* اسم السورة */}
-        <span className="text-[1.45rem] font-bold tracking-wide text-[#F9E7B2] sm:text-[1.65rem]">
-          {surahName}
-        </span>
-
-        {/* وردة يمين */}
-        <span
-          aria-hidden="true"
-          className="absolute -right-3 flex h-7 w-7 items-center justify-center rounded-full border border-[#E5C158] bg-[#7A243A] text-[11px] text-[#F5DC8C] dark:bg-[#3A1E26]"
-        >
-          ✦
-        </span>
-      </div>
-    </div>
-  );
+export function SurahHeaderFrame({ surahName }: { surahName: string }) {
+    return (
+        <div className="qul-line qul-header" role="heading" aria-level={2}>
+            <svg viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M26 5H574L595 30L574 55H26L5 30Z" className="qul-header-outer" />
+                <path d="M32 11H568L584 30L568 49H32L16 30Z" className="qul-header-inner" />
+            </svg>
+            <span>سورة {surahName}</span>
+        </div>
+    );
 }

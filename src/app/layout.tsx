@@ -34,6 +34,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
     themeColor: '#961418',
     viewportFit: 'cover',
+    interactiveWidget: 'resizes-visual',
     width: 'device-width',
     initialScale: 1,
     maximumScale: 5,
@@ -46,6 +47,14 @@ export default function RootLayout({
 }) {
     return (
         <html lang="ar" dir="rtl" suppressHydrationWarning>
+            <head>
+                {/* قبل أول رسم: ترحيل اختيار المظهر من المفتاح القديم */}
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: "try{var s=localStorage,o=s.getItem('theme');if(o&&!s.getItem('wahy-theme'))s.setItem('wahy-theme',o);s.removeItem('theme')}catch(e){}",
+                    }}
+                />
+            </head>
             <body
                 className={`${ui.variable} ${quran.variable}`}
                 suppressHydrationWarning

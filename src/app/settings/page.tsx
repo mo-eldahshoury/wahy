@@ -1,6 +1,5 @@
 'use client';
 
-import { ReminderSettings } from '@/features/reminders/ReminderSettings';
 import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { getSettings, updateSettings } from '@/lib/storage';
@@ -38,7 +37,6 @@ export default function SettingsPage() {
                     </select>
                 </label>
             </div>
-            <ReminderSettings />
         </div>
     );
 }

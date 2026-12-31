@@ -6,7 +6,8 @@ import { ReactNode } from 'react';
 export function Providers({ children }: { children: ReactNode }) {
     return (
         <ThemeProvider
-            attribute="class"
+            storageKey="wahy-theme"
+            attribute={['class', 'data-theme']}
             defaultTheme="system"
             enableSystem
             disableTransitionOnChange

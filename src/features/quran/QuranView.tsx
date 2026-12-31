@@ -9,7 +9,7 @@ import { AyahSearch } from "./AyahSearch";
 
 export function QuranView({ surahs }: { surahs: Surah[] }) {
   const params = useSearchParams();
-  if (params.has("page")) return <MushafClient surahs={surahs} />;
+  if (params.has("page")) return <MushafClient />;
   return (
     <div className="space-y-6">
       <Link

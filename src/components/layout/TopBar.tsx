@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { ReminderBell } from '@/features/reminders/ReminderBell';
 import { MapPin, Search, SlidersHorizontal, Sun, Moon } from 'lucide-react';
 
 interface TopBarProps {
@@ -57,6 +58,7 @@ export function TopBar({
                     </span>
                 </span>
             </Link>
+            <ReminderBell />
 
             <form
                 onSubmit={onSearchSubmit ?? ((e) => e.preventDefault())}
@@ -76,7 +78,7 @@ export function TopBar({
             <div className="flex items-center gap-2 shrink-0">
                 <Link
                     href="/prayer-times"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[var(--border)] bg-[var(--subtle)] text-[13px] font-medium text-[var(--text)] hover:border-[var(--gold)] no-underline"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[var(--border)] bg-[var(--subtle)] text-[13px] font-medium text-[var(--text)] hover:border-[var(--gold)] no-underline"
                     title="مواقيت الصلاة والموقع"
                 >
                     <MapPin className="w-3.5 h-3.5 text-[var(--accent-text)]" />
@@ -113,12 +115,10 @@ export function TopBar({
                     className="theme-switch"
                     title={isDark ? 'الوضع الليلي' : 'الوضع النهاري'}
                 >
+                    {/* الشكل يتبع صنف .dark فيصح من أول إطار */}
                     <span className="theme-switch__thumb">
-                        {isDark ? (
-                            <Moon className="w-3.5 h-3.5" />
-                        ) : (
-                            <Sun className="w-3.5 h-3.5" />
-                        )}
+                        <Moon className="w-3.5 h-3.5 hidden dark:block" />
+                        <Sun className="w-3.5 h-3.5 dark:hidden" />
                     </span>
                 </button>
             </div>

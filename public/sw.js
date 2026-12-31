@@ -1,6 +1,6 @@
 /* Wahy offline cache */
-const VERSION='wahy-v8',SHELL=`${VERSION}-shell`,DATA='wahy-quran-data';
-const ROUTES=['/','/quran','/tafsir','/adhkar','/prayer-times','/qibla','/hadith','/settings'];
+const VERSION='wahy-v11',QUL='wahy-qul-v2',SHELL=`${VERSION}-shell`,DATA='wahy-quran-data';
+const ROUTES=['/','/quran','/tafsir','/adhkar','/prayer-times','/qibla','/hadith','/settings','/notifications'];
 const ASSETS=['/fonts/UthmanicHafs.woff2','/logo-wahy.png','/apple-icon.png','/manifest.json','/icons/icon-192.png','/icons/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(SHELL);
@@ -12,7 +12,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const keys=await caches.keys();
-  await Promise.all(keys.filter(k=>k.startsWith('wahy-')&&k!==SHELL&&k!==DATA).map(k=>caches.delete(k)));
+  await Promise.all(keys.filter(k=>k.startsWith('wahy-')&&k!==SHELL&&k!==DATA&&k!==QUL).map(k=>caches.delete(k)));
   await self.clients.claim();
 })()));
 const networkFirst=async(req,name)=>{
@@ -25,9 +25,9 @@ self.addEventListener('fetch',event=>{
   const url=new URL(req.url),path=url.pathname;
   if(url.hostname==='api.alquran.cloud'||(url.hostname==='cdn.jsdelivr.net'&&url.pathname.includes('/hadith-api@'))){event.respondWith(networkFirst(req,DATA));return}
   if(url.origin!==self.location.origin)return;
+  if(/\.(zip|bz2|gz)$/.test(path))return; // الأرشيفات لا تُخزن أبدًا
   if(path.startsWith('/qul/')){event.respondWith((async()=>{
-    if(path.endsWith('manifest.json'))return networkFirst(req,DATA);
-    const cache=await caches.open(DATA),hit=await cache.match(req);
+    const cache=await caches.open(QUL),hit=await cache.match(req);
     if(hit)return hit;
     const r=await fetch(req);if(r.ok)await cache.put(req,r.clone());return r;
   })());return}
@@ -54,4 +54,19 @@ self.addEventListener('notificationclick',event=>{
     if(client){try{await client.focus();await client.navigate(url);return}catch{}}
     await self.clients.openWindow(url);
   })());
+});
+// كل صفحات المصحف للعمل دون اتصال، على دفعات
+self.addEventListener('message',event=>{
+  if(event.data!=='precache-qul')return;
+  event.waitUntil((async()=>{
+    const cache=await caches.open(QUL);
+    const have=new Set((await cache.keys()).map(r=>new URL(r.url).pathname));
+    const urls=['/qul/manifest.json',...Array.from({length:604},(_,i)=>`/qul/pages/${i+1}.json`)].filter(u=>!have.has(u));
+    for(let i=0;i<urls.length;i+=12)await Promise.allSettled(urls.slice(i,i+12).map(u=>cache.add(u)));
+  })());
+});
+// جاهز لربط Web Push لاحقًا
+self.addEventListener('push',event=>{
+  const d=event.data?.json()??{};
+  event.waitUntil(self.registration.showNotification(d.title||'وحي',{body:d.body,tag:d.tag,data:{url:d.url||'/'},icon:'/icons/icon-192.png',dir:'rtl',lang:'ar'}));
 });

@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { KEYS, readStorage, writeStorage } from '@/lib/storage';
 import type { AdhkarCategory } from '@/types';
+import { getTodayTimings } from '@/features/prayer/schedule';
+import { markDone, periodOf } from '@/features/reminders/dayState';
+import { dayKey } from '@/features/khatmah/store';
 import {
     RotateCcw,
     Check,
@@ -15,32 +18,68 @@ import {
     LayoutGrid,
 } from 'lucide-react';
 
+const MANUAL = 'wahy:adhkar:manual:v1';
+const COUNT_DAY = 'wahy:adhkar:day:v1';
+
 export function AdhkarClient({
     data,
 }: {
     data: Record<string, AdhkarCategory>;
 }) {
     const params = useSearchParams();
-    const initialCategory = params.get('category') ?? 'morning';
-
+    const requested = params.get('category');
     const [category, setCategory] = useState(
-        data[initialCategory] ? initialCategory : 'morning'
+        requested && data[requested] ? requested : 'morning'
     );
-    // رابط التذكير قد يغير القسم والصفحة مفتوحة
+
+    // رابط التذكير أولًا، ثم اختيارك اليدوي في نفس الفترة، ثم الوقت
     useEffect(() => {
-        if (data[initialCategory]) setCategory(initialCategory);
-    }, [initialCategory, data]);
+        let live = true;
+        if (requested && data[requested]) {
+            setCategory(requested);
+            return;
+        }
+        getTodayTimings(new Date())
+            .catch(() => null)
+            .then((t) => {
+                if (!live) return;
+                const period = periodOf(new Date(), t);
+                periodRef.current = period;
+                const manual = readStorage<{ day: string; period: string; category: string } | null>(MANUAL, null);
+                setCategory(
+                    manual && manual.day === dayKey() && manual.period === period && data[manual.category]
+                        ? manual.category
+                        : period
+                );
+            });
+        return () => {
+            live = false;
+        };
+    }, [requested, data]);
+
+    function choose(k: string) {
+        setCategory(k);
+        writeStorage(MANUAL, { day: dayKey(), period: periodRef.current, category: k });
+    }
 
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [openMetaId, setOpenMetaId] = useState<string | null>(null);
     const [deckMode, setDeckMode] = useState(true);
     const [activeIndex, setActiveIndex] = useState(0);
 
+    const periodRef = useRef('morning');
     const advanceTimerRef = useRef<number | null>(null);
 
     useEffect(() => {
-        setCounts(readStorage<Record<string, number>>(KEYS.tasbih, {}));
-    }, []);
+        const saved = readStorage<Record<string, number>>(KEYS.tasbih, {});
+        // عدادات الصباح والمساء تبدأ من جديد كل يوم
+        if (readStorage<string>(COUNT_DAY, '') !== dayKey()) {
+            for (const k of ['morning', 'evening']) for (const item of data[k]?.items ?? []) delete saved[item.id];
+            writeStorage(KEYS.tasbih, saved);
+            writeStorage(COUNT_DAY, dayKey());
+        }
+        setCounts(saved);
+    }, [data]);
 
     useEffect(() => {
         return () => {
@@ -64,6 +103,10 @@ export function AdhkarClient({
     function persistCounts(next: Record<string, number>) {
         setCounts(next);
         writeStorage(KEYS.tasbih, next);
+        if (
+            (category === 'morning' || category === 'evening') &&
+            items.every((i) => (next[i.id] ?? 0) >= i.count)
+        ) markDone(category);
     }
 
     function changeCount(
@@ -274,7 +317,7 @@ export function AdhkarClient({
                         key={k}
                         type="button"
                         className={category === k ? 'btn' : 'soft'}
-                        onClick={() => setCategory(k)}
+                        onClick={() => choose(k)}
                     >
                         {data[k].title}
                     </button>

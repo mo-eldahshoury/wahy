@@ -32,8 +32,9 @@ export function ReminderSettings() {
     );
 
     return (
-        <section className="wahy-card space-y-4">
-            <h2 className="text-xl font-bold">التنبيهات</h2>
+        <div className="reminder-grid">
+            <section className="wahy-card space-y-3">
+            <h2 className="text-xl font-bold">الإذن والحالة</h2>
             <p role="status" className="text-sm">
                 {permission === 'granted' && 'الإشعارات مسموحة.'}
                 {permission === 'default' && 'لم يُطلب إذن الإشعارات بعد.'}
@@ -44,8 +45,11 @@ export function ReminderSettings() {
                 {permission === 'default' && <button className="btn" onClick={async () => setPermission(await Notification.requestPermission())}>السماح بالإشعارات</button>}
                 {permission === 'granted' && <button className="soft" onClick={() => notify('وحي', 'هذا إشعار تجريبي', '/settings', 'test')}>إشعار تجريبي</button>}
             </div>
-            <p className="muted text-xs">تعمل التنبيهات ما دام التطبيق مفتوحًا، وقد يؤخرها المتصفح في الخلفية، ولا تصل بعد إغلاقه. على iPhone وiPad يلزم iOS 16.4 أو أحدث وإضافة التطبيق إلى الشاشة الرئيسية.</p>
+            <p className="muted text-xs">مفعّل الآن: {[r.prayer, r.morning.on, r.evening.on, r.wird.on].filter(Boolean).length} من 4. تعمل التنبيهات ما دام التطبيق مفتوحًا، وقد يؤخرها المتصفح في الخلفية، ولا تصل بعد إغلاقه. قد يمنعها أيضًا موفّر البطارية. على iPhone وiPad يلزم iOS 16.4 أو أحدث وإضافة التطبيق إلى الشاشة الرئيسية.</p>
 
+            </section>
+            <section className="wahy-card space-y-3">
+            <h2 className="text-xl font-bold">الصلاة والأذان</h2>
             {box('تنبيهات الصلاة', r.prayer, (prayer) => saveReminders({ prayer }))}
             <label className="flex flex-wrap items-center gap-2">قبل الصلاة
                 <select className="soft" value={r.lead} onChange={(e) => saveReminders({ lead: Number(e.target.value) })}>
@@ -64,9 +68,16 @@ export function ReminderSettings() {
                 <button className="soft" onClick={stopAdhan}>إيقاف</button>
             </div>
             {note && <p className="gold text-sm">{note}</p>}
-            {daily('morning', 'أذكار الصباح')}
-            {daily('evening', 'أذكار المساء')}
+            </section>
+            <section className="wahy-card space-y-3">
+            <h2 className="text-xl font-bold">الأذكار</h2>
+            {daily('morning', 'أذكار الصباح (فارغ: بعد الفجر)')}
+            {daily('evening', 'أذكار المساء (فارغ: بعد العصر)')}
+            </section>
+            <section className="wahy-card space-y-3">
+            <h2 className="text-xl font-bold">الورد اليومي</h2>
             {daily('wird', 'الورد اليومي')}
-        </section>
+            </section>
+        </div>
     );
 }

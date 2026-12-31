@@ -33,3 +33,4 @@ Thumbs.db
 /public/qul/**/*.zip
 /public/qul/qpc-v2-font/
 !/public/qul/qpc-v2-font/.gitkeep
+/public/data/**/*.zip

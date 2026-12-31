@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 type Hit = { surah: number; surahName: string; ayah: number; page: number; text: string };
 
-export function AyahSearch({ initial = '' }: { initial?: string }) {
+export function AyahSearch({ initial = '', hideInput = false }: { initial?: string; hideInput?: boolean }) {
     const [q, setQ] = useState(initial);
     const [hits, setHits] = useState<Hit[]>([]);
     const [status, setStatus] = useState('');
@@ -32,7 +32,7 @@ export function AyahSearch({ initial = '' }: { initial?: string }) {
 
     return (
         <section className="wahy-card ayah-search space-y-3">
-            <div className="ayah-search-row">
+            {!hideInput && <div className="ayah-search-row">
                 <input
                     className="soft"
                     aria-label="البحث في الآيات"
@@ -42,7 +42,7 @@ export function AyahSearch({ initial = '' }: { initial?: string }) {
                     onKeyDown={(e) => e.key === 'Enter' && run(q)}
                 />
                 <button className="btn" onClick={() => run(q)}>بحث</button>
-            </div>
+            </div>}
             {status && (status.startsWith('جارٍ') ? <WahyLoader label={status} size={32} /> : <p className="muted" role="status">{status}</p>)}
             {hits.map((h) => (
                 <div key={`${h.surah}:${h.ayah}`} className="space-y-2 border-t border-[var(--border)] pt-3">
