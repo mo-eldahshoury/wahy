@@ -2,6 +2,18 @@
   "version": 1,
   "qul_base_url": "https://qul.tarteel.ai",
   "resources": {
+    "kfgqpc-v2-layout-1421h-print": {
+      "type": "mushaf-layout",
+      "format": "sqlite",
+      "file_type": "sqlite",
+      "file_id": 18,
+      "md5": "462dcac6f1b4413010cff9eeb837f641",
+      "byte_size": 99483,
+      "updated_at": "2025-11-18T20:44:35Z",
+      "local_path": "public/qul/kfgqpc-v2-layout-1421h-print/qpc-v2-15-lines.db.zip",
+      "extracted": true,
+      "licence": "CC BY 4.0"
+    },
     "qpc-hafs-script-with-tajweed": {
       "type": "quran-script",
       "format": "json",
@@ -13,6 +25,18 @@
       "local_path": "public/data/qpc-hafs-script-with-tajweed/qpc-hafs-tajweed.json.zip",
       "extracted": true,
       "licence": "KFGQPC font licence"
+    },
+    "qpc-v2-font": {
+      "type": "font",
+      "format": "font",
+      "file_type": "ttf",
+      "file_id": 616,
+      "md5": "f29f58da628e17c19e4831f3593af5db",
+      "byte_size": 136208148,
+      "updated_at": "2024-10-15T12:45:48Z",
+      "local_path": "public/qul/qpc-v2-font/QPC V2 Font.ttf.bz2",
+      "extracted": true,
+      "licence": "KFGQPC Mushaf terms"
     }
   }
 }

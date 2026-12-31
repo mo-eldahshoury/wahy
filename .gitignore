@@ -27,3 +27,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.pem
+
+# qul downloaded archives & heavy font assets
+/public/qul/**/*.bz2
+/public/qul/**/*.zip
+/public/qul/qpc-v2-font/
+!/public/qul/qpc-v2-font/.gitkeep
