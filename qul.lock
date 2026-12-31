@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "qul_base_url": "https://qul.tarteel.ai",
+  "resources": {
+    "qpc-hafs-script-with-tajweed": {
+      "type": "quran-script",
+      "format": "json",
+      "file_type": "json",
+      "file_id": 97,
+      "md5": "72b0123d5b64e69b43a45afcdc3b4250",
+      "byte_size": 1623523,
+      "updated_at": "2025-05-28T12:39:01Z",
+      "local_path": "public/data/qpc-hafs-script-with-tajweed/qpc-hafs-tajweed.json.zip",
+      "extracted": true,
+      "licence": "KFGQPC font licence"
+    }
+  }
+}

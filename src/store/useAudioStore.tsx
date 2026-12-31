@@ -20,8 +20,7 @@ const RECITER_STORAGE_KEY = 'wahy-reciter-id';
 
 export type AyahTrackPayload = AudioTrackState & {
     fallbacks?: string[];
-    surahName?: string;
-    total?: number; // عدد آيات السورة: يعني أن التشغيل متتابع
+    timings?: [ayah: number, fromMs: number, toMs: number][]; // لتظليل السورة الكاملة
     surah?: number;
     ayah?: number;
 };
@@ -31,6 +30,8 @@ type AudioContextValue = {
     setTrack: (t: AyahTrackPayload | null) => void;
     reciter: Reciter;
     setReciterId: (id: string) => void;
+    syncAyah: number;
+    setSyncAyah: (ayah: number) => void;
     playAyah: (params: {
         surah: number;
         ayah: number;
@@ -38,9 +39,7 @@ type AudioContextValue = {
         reciterId?: string;
         playing?: boolean;
         ayahGlobalNumber?: number;
-        total?: number;
     }) => void;
-    playNext: () => void;
 };
 
 const AudioContext = createContext<AudioContextValue | null>(null);
@@ -82,7 +81,6 @@ export function AudioProvider({ children }: { children: ReactNode }) {
             reciterId: overrideId,
             playing = true,
             ayahGlobalNumber,
-            total,
         }: {
             surah: number;
             ayah: number;
@@ -90,15 +88,12 @@ export function AudioProvider({ children }: { children: ReactNode }) {
             reciterId?: string;
             playing?: boolean;
             ayahGlobalNumber?: number;
-            total?: number;
         }) => {
             const chosen = findReciterById(overrideId ?? reciterId);
 
             const [src, ...fallbacks] = ayahSources(chosen, surah, ayah, ayahGlobalNumber);
             const nextTrack: AyahTrackPayload = {
                 title: `${surahNameAr} · آية ${ayah}`,
-                surahName: surahNameAr,
-                total,
                 src,
                 fallbacks,
                 playing,
@@ -112,19 +107,12 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         [reciterId]
     );
 
-    // القارئ المختار حاليًا يسري من الآية التالية
-    const playNext = useCallback(() => {
-        if (!track?.total || !track.surah || !track.ayah) return;
-        if (track.ayah >= track.total) {
-            setTrack(null);
-            return;
-        }
-        playAyah({ surah: track.surah, ayah: track.ayah + 1, surahNameAr: track.surahName ?? '', total: track.total });
-    }, [track, playAyah]);
+    const [syncAyah, setSyncAyah] = useState(0);
+    useEffect(() => setSyncAyah(0), [track]);
 
     return (
         <AudioContext.Provider
-            value={{ track, setTrack, reciter, setReciterId, playAyah, playNext }}
+            value={{ track, setTrack, reciter, setReciterId, playAyah, syncAyah, setSyncAyah }}
         >
             {children}
         </AudioContext.Provider>

@@ -1,4 +1,5 @@
 'use client';
+import { WahyLoader } from '@/components/WahyLoader';
 import { useEffect, useState } from 'react';
 import { BOOKS, getEdition, type Edition, type Hadith } from '@/features/hadith/api';
 import { readStorage, writeStorage } from '@/lib/storage';
@@ -113,7 +114,7 @@ export default function HadithPage() {
                 ))}
                 {!edition && <button className="soft" onClick={() => setAttempt((n) => n + 1)}>إعادة المحاولة</button>}
             </div>
-            {status && <p className="gold text-sm" role="status">{status}</p>}
+            {status && (status.startsWith('جارٍ') ? <WahyLoader label={status} /> : <p className="gold text-sm" role="status">{status}</p>)}
             {all.slice(0, limit).map((item) => (
                 <article key={`${item.book}:${item.number}`} className="wahy-card space-y-3">
                     <p className="gold text-sm">{bookName(item.book)} · {item.chapter} · رقم {item.number}</p>

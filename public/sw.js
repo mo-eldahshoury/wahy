@@ -1,5 +1,5 @@
 /* Wahy offline cache */
-const VERSION='wahy-v6',SHELL=`${VERSION}-shell`,DATA='wahy-quran-data';
+const VERSION='wahy-v8',SHELL=`${VERSION}-shell`,DATA='wahy-quran-data';
 const ROUTES=['/','/quran','/tafsir','/adhkar','/prayer-times','/qibla','/hadith','/settings'];
 const ASSETS=['/fonts/UthmanicHafs.woff2','/logo-wahy.png','/apple-icon.png','/manifest.json','/icons/icon-192.png','/icons/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -25,6 +25,12 @@ self.addEventListener('fetch',event=>{
   const url=new URL(req.url),path=url.pathname;
   if(url.hostname==='api.alquran.cloud'||(url.hostname==='cdn.jsdelivr.net'&&url.pathname.includes('/hadith-api@'))){event.respondWith(networkFirst(req,DATA));return}
   if(url.origin!==self.location.origin)return;
+  if(path.startsWith('/qul/')){event.respondWith((async()=>{
+    if(path.endsWith('manifest.json'))return networkFirst(req,DATA);
+    const cache=await caches.open(DATA),hit=await cache.match(req);
+    if(hit)return hit;
+    const r=await fetch(req);if(r.ok)await cache.put(req,r.clone());return r;
+  })());return}
   if(path.startsWith('/api/')){event.respondWith(networkFirst(req,DATA));return}
   if(req.mode==='navigate'){event.respondWith((async()=>{
     const cache=await caches.open(SHELL);

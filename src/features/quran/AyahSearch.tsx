@@ -1,4 +1,5 @@
 'use client';
+import { WahyLoader } from '@/components/WahyLoader';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
@@ -42,7 +43,7 @@ export function AyahSearch({ initial = '' }: { initial?: string }) {
                 />
                 <button className="btn" onClick={() => run(q)}>بحث</button>
             </div>
-            {status && <p className="muted" role="status">{status}</p>}
+            {status && (status.startsWith('جارٍ') ? <WahyLoader label={status} size={32} /> : <p className="muted" role="status">{status}</p>)}
             {hits.map((h) => (
                 <div key={`${h.surah}:${h.ayah}`} className="space-y-2 border-t border-[var(--border)] pt-3">
                     <p className="gold text-sm">{h.surahName}، الآية {h.ayah} · صفحة {h.page}</p>

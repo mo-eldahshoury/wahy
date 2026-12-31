@@ -1,4 +1,5 @@
 'use client';
+import { WahyLoader } from '@/components/WahyLoader';
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -33,7 +34,7 @@ function Tafsir() {
                 <option value="muyassar">التفسير الميسر</option>
                 <option value="ibn-kathir-ar">تفسير ابن كثير</option>
             </select>
-            <p className="whitespace-pre-line leading-loose">{text}</p>
+            {text.startsWith('جارٍ') ? <WahyLoader label={text} /> : <p className="whitespace-pre-line leading-loose">{text}</p>}
             <Link className="soft" href={`/quran?surah=${s}&ayah=${a}`}>افتح الآية في المصحف</Link>
         </article>
     );
@@ -41,7 +42,7 @@ function Tafsir() {
 
 export default function TafsirPage() {
     return (
-        <Suspense fallback={null}>
+        <Suspense fallback={<WahyLoader />}>
             <Tafsir />
         </Suspense>
     );

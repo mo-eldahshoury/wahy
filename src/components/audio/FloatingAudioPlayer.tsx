@@ -31,7 +31,7 @@ function resolveReciter(
 }
 
 export function FloatingAudioPlayer() {
-    const { track, setTrack, playNext } = useAudio();
+    const { track, setTrack, setSyncAyah } = useAudio();
     const audio = useRef<HTMLAudioElement>(null);
     const fallbackIndexRef = useRef(0);
     const lastLoadedSrcRef = useRef('');
@@ -143,9 +143,13 @@ export function FloatingAudioPlayer() {
                 preload="metadata"
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
+                onTimeUpdateCapture={(e) => {
+                    const ms = (e.target as HTMLAudioElement).currentTime * 1000;
+                    if (track?.timings) setSyncAyah(track.timings.find((t) => ms >= t[1] && ms < t[2])?.[0] ?? 0);
+                }}
                 onEnded={() => {
                     setPlaying(false);
-                    playNext();
+                    setTrack(null); // لا متابعة تلقائية: يتوقف عند نهاية المقطع
                 }}
                 onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
                 onDurationChange={(e) => setDuration(e.currentTarget.duration)}
