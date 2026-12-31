@@ -1,9 +1,10 @@
 'use client';
 
+import { ReminderSettings } from '@/features/reminders/ReminderSettings';
 import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { getSettings, updateSettings } from '@/lib/storage';
-import { DEFAULT_SETTINGS, type QuranFontSize, type ReadingMode, type UserSettings } from '@/types';
+import { DEFAULT_SETTINGS, type QuranFontSize, type UserSettings } from '@/types';
 
 export default function SettingsPage() {
     const { theme, setTheme } = useTheme();
@@ -36,13 +37,8 @@ export default function SettingsPage() {
                         <option value="xl">كبير جدًا</option>
                     </select>
                 </label>
-                <label>وضع القراءة
-                    <select className="soft mt-1 w-full" value={settings.readingMode} onChange={(e) => updateSettings({ readingMode: e.target.value as ReadingMode })}>
-                        <option value="ayah">آية بآية</option>
-                        <option value="mushaf">مصحف المدينة</option>
-                    </select>
-                </label>
             </div>
+            <ReminderSettings />
         </div>
     );
 }

@@ -4,6 +4,7 @@ import { ReactNode, useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from './Sidebar';
 import { ServiceWorkerRegistration } from './ServiceWorkerRegistration';
+import { ReminderScheduler } from '@/features/reminders/ReminderScheduler';
 import { TopBar } from './TopBar';
 import { MobileBottomNav } from './MobileBottomNav';
 import { FloatingAudioPlayer } from '@/components/audio/FloatingAudioPlayer';
@@ -89,6 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <FloatingAudioPlayer />
                 <MobileBottomNav />
                 <ServiceWorkerRegistration />
+                <ReminderScheduler />
             </div>
         </AudioProvider>
     );

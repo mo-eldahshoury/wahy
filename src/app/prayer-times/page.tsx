@@ -1,1 +1,12 @@
-import{PrayerWidget}from '@/features/prayer/PrayerWidget';export default async function Prayer({searchParams}:{searchParams:Promise<{tab?:string}>}){const p=await searchParams;return <div className="space-y-6"><h1 className="text-3xl font-bold">مواقيت الصلاة والقبلة</h1><PrayerWidget initialTab={p.tab==='qibla'?'qibla':'times'}/></div>}
+import { PrayerWidget } from '@/features/prayer/PrayerWidget';
+import { PrayerTabs } from '@/features/prayer/PrayerTabs';
+
+export default function PrayerPage() {
+    return (
+        <div className="space-y-4">
+            <h1 className="text-3xl font-bold">مواقيت الصلاة</h1>
+            <PrayerTabs />
+            <PrayerWidget />
+        </div>
+    );
+}

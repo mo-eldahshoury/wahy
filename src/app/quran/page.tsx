@@ -1,24 +1,13 @@
-import { Suspense } from "react";
-import { getSurahs } from "@/features/quran/services/quranApi";
-import { SurahIndex } from "@/features/quran/SurahIndex";
+import { Suspense } from 'react';
+import { getSurahs } from '@/features/quran/services/quranApi';
+import { MushafClient } from '@/features/quran/MushafClient';
+import type { Surah } from '@/types';
 
-async function SurahListLoader() {
-  try {
-    const surahs = await getSurahs();
-    return <SurahIndex surahs={surahs} />;
-  } catch {
+export default async function Quran() {
+    const surahs: Surah[] = await getSurahs().catch(() => []);
     return (
-      <div className="wahy-card">
-        تعذر تحميل فهرس السور. افتح التطبيق مرة واحدة بالإنترنت لتخزين الصفحات.
-      </div>
+        <Suspense fallback={<div className="wahy-card">جارٍ التحميل...</div>}>
+            <MushafClient surahs={surahs} />
+        </Suspense>
     );
-  }
-}
-
-export default function Quran() {
-  return (
-    <Suspense fallback={<div className="wahy-card">جارٍ التحميل...</div>}>
-      <SurahListLoader />
-    </Suspense>
-  );
 }

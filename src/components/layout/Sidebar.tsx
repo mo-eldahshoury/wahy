@@ -8,6 +8,7 @@ import {
     Sparkles,
     Clock,
     Compass,
+    ScrollText,
     Heart,
     Settings,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ const MAIN_NAV = [
     { href: '/adhkar', label: 'الأذكار والورد', icon: Sparkles },
     { href: '/prayer-times', label: 'مواقيت الصلاة', icon: Clock },
     { href: '/qibla', label: 'القبلة', icon: Compass },
+    { href: '/hadith', label: 'الحديث الشريف', icon: ScrollText },
 ];
 
 const BOTTOM_NAV = [

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play, Pause, X, RotateCcw, RotateCw, RefreshCw } from 'lucide-react';
 import { useAudio, type AyahTrackPayload } from '@/store/useAudioStore';
-import { RECITERS, buildAyahAudioUrl, type Reciter } from '@/data/reciters';
+import { RECITERS, type Reciter } from '@/data/reciters';
 
 const clock = (s: number) =>
     Number.isFinite(s)
@@ -31,9 +31,9 @@ function resolveReciter(
 }
 
 export function FloatingAudioPlayer() {
-    const { track, setTrack } = useAudio();
+    const { track, setTrack, playNext } = useAudio();
     const audio = useRef<HTMLAudioElement>(null);
-    const fallbackTriedRef = useRef(false);
+    const fallbackIndexRef = useRef(0);
     const lastLoadedSrcRef = useRef('');
 
     const [playing, setPlaying] = useState(false);
@@ -55,7 +55,7 @@ export function FloatingAudioPlayer() {
 
         if (lastLoadedSrcRef.current !== trackSrc) {
             lastLoadedSrcRef.current = trackSrc;
-            fallbackTriedRef.current = false;
+            fallbackIndexRef.current = 0;
             setFailed(false);
             setPlaying(false);
             setTime(0);
@@ -69,12 +69,11 @@ export function FloatingAudioPlayer() {
         if (track?.playing && el.paused) {
             el.play().catch(() => setPlaying(false));
         }
-    }, [trackSrc, track?.playing]);
+    }, [track]);
 
     if (!track) return null;
 
     const currentTrack: AyahTrackPayload = track;
-    const isFullSurah = currentTrack.title.includes('السورة كاملة');
 
     const retry = () => {
         const el = audio.current;
@@ -123,39 +122,19 @@ export function FloatingAudioPlayer() {
             console.warn('[AudioPlayer] error:', el.error.code, el.currentSrc);
         }
 
-        // الـ fallback للآيات فقط (مش للسورة الكاملة)
-        if (
-            !fallbackTriedRef.current &&
-            !isFullSurah &&
-            matchedReciter &&
-            typeof currentTrack.surah === 'number' &&
-            typeof currentTrack.ayah === 'number'
-        ) {
-            fallbackTriedRef.current = true;
-            const fallbackUrl = buildAyahAudioUrl(
-                matchedReciter,
-                currentTrack.surah,
-                currentTrack.ayah,
-                true
-            );
-            if (fallbackUrl && lastLoadedSrcRef.current !== fallbackUrl) {
-                lastLoadedSrcRef.current = fallbackUrl;
-                el.src = fallbackUrl;
-                el.load();
-                el.play().catch(() => setFailed(true));
-                return;
-            }
+        const next = currentTrack.fallbacks?.[fallbackIndexRef.current++];
+        if (next) {
+            el.src = next;
+            el.load();
+            el.play().catch(() => setPlaying(false));
+            return;
         }
 
         setFailed(true);
         setPlaying(false);
     };
 
-    const statusText = failed
-        ? isFullSurah
-            ? 'تسجيل السورة الكاملة غير متاح لهذا القارئ حالياً. جرّب تشغيل آية بآية.'
-            : 'انقطع الاتصال أو تعذر التحميل. اضغط لإعادة المحاولة.'
-        : reciterLabel;
+    const statusText = failed ? 'تعذر تحميل الصوت من كل المصادر. اضغط لإعادة المحاولة.' : reciterLabel;
 
     return (
         <div className="audio-player" role="region" aria-label="مشغل الصوت">
@@ -164,7 +143,10 @@ export function FloatingAudioPlayer() {
                 preload="metadata"
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
-                onEnded={() => setPlaying(false)}
+                onEnded={() => {
+                    setPlaying(false);
+                    playNext();
+                }}
                 onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
                 onDurationChange={(e) => setDuration(e.currentTarget.duration)}
                 onStalled={() => {

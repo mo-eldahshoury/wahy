@@ -12,7 +12,7 @@ import {
     saveLastRead,
 } from '@/lib/storage';
 import { useAudio } from '@/store/useAudioStore';
-import { RECITERS, findReciterById } from '@/data/reciters';
+import { RECITERS, findReciterById, surahSource } from '@/data/reciters';
 import { SurahNavBar, type SurahMeta } from '@/components/quran/SurahNavBar';
 import {
     BookOpen,
@@ -219,6 +219,7 @@ export function Reader({
             const total = surah.ayahs.length;
 
             saveLastRead({
+                page: ayah.page,
                 surahId: surah.number,
                 surahName: surah.name,
                 ayahNumber,
@@ -266,9 +267,8 @@ export function Reader({
             return;
         }
 
-        // تشغيل السورة كاملة مباشرة بدون fallback آية واحدة
         setTrack({
-            src: `https://cdn.islamic.network/quran/audio-surah/128/${chosen.apiEdition}/${surah.number}.mp3`,
+            src: surahSource(chosen, surah.number),
             title: `${surah.name} · السورة كاملة`,
             reciter: chosen,
             playing: true,
@@ -499,11 +499,6 @@ export function Reader({
                     <header className="madinah-surah-banner">
                         <p className="ornament text-sm">۞ ۞ ۞</p>
                         <h2 className="text-3xl font-quran mt-1">{surah.name}</h2>
-                        {surah.number !== 9 && (
-                            <p className="font-quran text-2xl mt-2">
-                                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-                            </p>
-                        )}
                     </header>
 
                     <div

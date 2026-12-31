@@ -19,6 +19,7 @@ export type LastRead = {
     progress: number; // 0-100
     totalAyahs: number;
     updatedAt: number;
+    page?: number; // 1-604
 };
 
 /** النسبة دائمًا بين 0 و100 */
@@ -56,6 +57,7 @@ export function getLastRead(): LastRead | null {
             ),
             totalAyahs:
                 typeof raw.totalAyahs === 'number' ? raw.totalAyahs : 0,
+            page: typeof raw.page === 'number' ? raw.page : undefined,
             updatedAt:
                 typeof raw.updatedAt === 'number'
                     ? raw.updatedAt

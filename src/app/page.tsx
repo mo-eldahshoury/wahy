@@ -13,7 +13,6 @@ import {
 import {
     KEYS,
     getLastRead,
-    getSettings,
     readStorage,
     computeProgress,
     type LastRead,
@@ -31,7 +30,7 @@ const QUICK_LINKS: QuickLink[] = [
     {
         href: '/quran',
         title: 'المصحف الشريف',
-        subtitle: 'وضع مصحف المدينة وآية بآية',
+        subtitle: 'مصحف المدينة، 604 صفحة',
         icon: BookOpen,
     },
     {
@@ -80,7 +79,6 @@ function formatSurahTitle(name?: string, id?: number) {
 export default function DashboardPage() {
     const [lastRead, setLastRead] = useState<LastRead | null>(null);
     const [bookmarksCount, setBookmarksCount] = useState(0);
-    const [readingMode, setReadingMode] = useState<'ayah' | 'mushaf'>('mushaf');
     const [wirdIndex, setWirdIndex] = useState(0);
 
     useEffect(() => {
@@ -88,10 +86,6 @@ export default function DashboardPage() {
             setLastRead(getLastRead());
             const bm = readStorage<string[]>(KEYS.bookmarks, []);
             setBookmarksCount(Array.isArray(bm) ? bm.length : 0);
-            const settings = getSettings();
-            if (settings.readingMode === 'mushaf' || settings.readingMode === 'ayah') {
-                setReadingMode(settings.readingMode);
-            }
         };
 
         load();
@@ -111,7 +105,9 @@ export default function DashboardPage() {
         : 0;
     const [count, setCount] = useState(0);
     const resumeHref = lastRead
-        ? `/quran/${lastRead.surahId}#ayah-${lastRead.ayahNumber}`
+        ? lastRead.page
+            ? `/quran?page=${lastRead.page}&surah=${lastRead.surahId}&ayah=${lastRead.ayahNumber}`
+            : `/quran?surah=${lastRead.surahId}&ayah=${lastRead.ayahNumber}`
         : '/quran';
 
     const activeWird = DAILY_WIRD[wirdIndex % DAILY_WIRD.length];
@@ -191,7 +187,7 @@ export default function DashboardPage() {
                 </Link>
                 <Link href="/settings" className="wahy-card !p-4">
                     <div className="muted flex items-center gap-1 text-xs"><Settings size={13} />العرض</div>
-                    <div className="mt-1 text-sm font-bold">{readingMode === 'mushaf' ? 'مصحف المدينة' : 'آية بآية'}</div>
+                    <div className="mt-1 text-sm font-bold">الإعدادات</div>
                 </Link>
             </section>
         </div>

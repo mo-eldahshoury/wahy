@@ -11,7 +11,7 @@ import {
 import type { AudioTrackState } from '@/types';
 import {
     RECITERS,
-    buildAyahAudioUrl,
+    ayahSources,
     findReciterById,
     type Reciter,
 } from '@/data/reciters';
@@ -19,6 +19,9 @@ import {
 const RECITER_STORAGE_KEY = 'wahy-reciter-id';
 
 export type AyahTrackPayload = AudioTrackState & {
+    fallbacks?: string[];
+    surahName?: string;
+    total?: number; // عدد آيات السورة: يعني أن التشغيل متتابع
     surah?: number;
     ayah?: number;
 };
@@ -35,7 +38,9 @@ type AudioContextValue = {
         reciterId?: string;
         playing?: boolean;
         ayahGlobalNumber?: number;
+        total?: number;
     }) => void;
+    playNext: () => void;
 };
 
 const AudioContext = createContext<AudioContextValue | null>(null);
@@ -77,6 +82,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
             reciterId: overrideId,
             playing = true,
             ayahGlobalNumber,
+            total,
         }: {
             surah: number;
             ayah: number;
@@ -84,18 +90,17 @@ export function AudioProvider({ children }: { children: ReactNode }) {
             reciterId?: string;
             playing?: boolean;
             ayahGlobalNumber?: number;
+            total?: number;
         }) => {
             const chosen = findReciterById(overrideId ?? reciterId);
 
+            const [src, ...fallbacks] = ayahSources(chosen, surah, ayah, ayahGlobalNumber);
             const nextTrack: AyahTrackPayload = {
-                title: `سورة ${surahNameAr} · آية ${ayah}`,
-                src: buildAyahAudioUrl(
-                    chosen,
-                    surah,
-                    ayah,
-                    false,
-                    ayahGlobalNumber
-                ),
+                title: `${surahNameAr} · آية ${ayah}`,
+                surahName: surahNameAr,
+                total,
+                src,
+                fallbacks,
                 playing,
                 reciter: chosen,
                 surah,
@@ -107,9 +112,19 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         [reciterId]
     );
 
+    // القارئ المختار حاليًا يسري من الآية التالية
+    const playNext = useCallback(() => {
+        if (!track?.total || !track.surah || !track.ayah) return;
+        if (track.ayah >= track.total) {
+            setTrack(null);
+            return;
+        }
+        playAyah({ surah: track.surah, ayah: track.ayah + 1, surahNameAr: track.surahName ?? '', total: track.total });
+    }, [track, playAyah]);
+
     return (
         <AudioContext.Provider
-            value={{ track, setTrack, reciter, setReciterId, playAyah }}
+            value={{ track, setTrack, reciter, setReciterId, playAyah, playNext }}
         >
             {children}
         </AudioContext.Provider>

@@ -26,6 +26,11 @@ export function AdhkarClient({
     const [category, setCategory] = useState(
         data[initialCategory] ? initialCategory : 'morning'
     );
+    // رابط التذكير قد يغير القسم والصفحة مفتوحة
+    useEffect(() => {
+        if (data[initialCategory]) setCategory(initialCategory);
+    }, [initialCategory, data]);
+
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [openMetaId, setOpenMetaId] = useState<string | null>(null);
     const [deckMode, setDeckMode] = useState(true);

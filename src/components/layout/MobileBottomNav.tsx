@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, Sparkles, Clock, Compass } from 'lucide-react';
+import { Home, BookOpen, Sparkles, Clock, Compass, ScrollText } from 'lucide-react';
 
 const TABS = [
     { href: '/', label: 'الرئيسية', icon: Home },
@@ -10,6 +10,7 @@ const TABS = [
     { href: '/adhkar', label: 'الأذكار', icon: Sparkles },
     { href: '/prayer-times', label: 'الصلاة', icon: Clock },
     { href: '/qibla', label: 'القبلة', icon: Compass },
+    { href: '/hadith', label: 'الحديث', icon: ScrollText },
 ];
 
 export function MobileBottomNav() {
